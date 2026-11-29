@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -232,6 +232,17 @@ svg text{fill:var(--muted);font-size:11px;font-family:-apple-system,system-ui,sa
 .amount{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:0 18px}
 .amount input{flex:1;min-width:0;height:60px;border:0;background:none;outline:none;font-size:30px;font-weight:700;text-align:center}
 .amount .unit{font-size:17px}
+.amount.pc{padding:0 10px;justify-content:space-between}
+.stp{width:46px;height:46px;border-radius:50%;background:var(--fill);color:var(--tintText);font-size:28px;font-weight:400;line-height:1;flex:none;transition:transform .25s var(--spring),background-color .2s}
+.stp:active{transform:scale(.84);background:var(--tintSoft)}
+.qv{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:8px}
+.qv input{flex:none;width:2.6em;height:66px;text-align:right;font-size:34px}
+.qv .unit{font-size:19px;font-weight:600;color:var(--text);white-space:nowrap}
+.bump{animation:bump .35s var(--spring)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.hint{text-align:center;font-size:13px;color:var(--muted);margin:9px 0 0;letter-spacing:-.08px}
+.hint .lnk{font-size:13px}
+.chips.cen{justify-content:center}
 .mt{margin-top:18px}
 
 /* ============ Banner, Scanner ============ */
@@ -301,40 +312,69 @@ const I={
   search:`<svg ${SV} stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>`
 };
 
-// ---------- Grundnahrungsmittel (Werte pro 100 g / 100 ml) ----------
-// [Name, kcal, Protein, Kohlenhydrate, Fett, Portion g, Portionsname]
+// ---------- Grundnahrungsmittel & Schweizer Bäckerei ----------
+// [Name, kcal, Protein, Kohlenhydrate, Fett, Gramm pro Einheit, Einheit] – Richtwerte pro 100 g
 const RAW = [
-["Apfel",52,.3,14,.2,150,"1 Stück"],["Banane",89,1.1,23,.3,120,"1 Stück"],["Orange",47,.9,12,.1,150,"1 Stück"],
-["Birne",57,.4,15,.1,170,"1 Stück"],["Kiwi",61,1.1,15,.5,75,"1 Stück"],["Erdbeeren",32,.7,7.7,.3,150,"1 Schale"],
-["Weintrauben",69,.7,18,.2,100,"1 Handvoll"],["Heidelbeeren",57,.7,14,.3,100,"1 Schale"],["Avocado",160,2,9,15,75,"½ Avocado"],
-["Tomate",18,.9,3.9,.2,120,"1 Stück"],["Gurke",15,.7,3.6,.1,100,""],["Karotte",41,.9,10,.2,80,"1 Stück"],
-["Brokkoli",34,2.8,7,.4,150,"1 Portion"],["Paprika rot",31,1,6,.3,150,"1 Stück"],["Eisbergsalat",14,.9,3,.1,80,"1 Portion"],
-["Spinat",23,2.9,3.6,.4,150,"1 Portion"],["Zwiebel",40,1.1,9,.1,80,"1 Stück"],["Mais (Dose)",86,3.2,19,1.2,140,"1 kleine Dose"],
-["Kartoffeln gekocht",86,1.7,20,.1,200,"1 Portion"],["Süsskartoffel gekocht",86,1.6,20,.1,200,"1 Portion"],["Pommes frites",312,3.4,41,15,150,"1 Portion"],
-["Reis gekocht",130,2.7,28,.3,200,"1 Portion"],["Reis roh",360,7,79,.6,70,"1 Portion"],["Nudeln gekocht",158,5.8,31,.9,250,"1 Portion"],
-["Nudeln roh",359,13,72,1.5,100,"1 Portion"],["Vollkornbrot",247,8.5,41,3.4,50,"1 Scheibe"],["Toastbrot",265,8,49,3.5,25,"1 Scheibe"],
-["Brötchen",270,9,52,2,55,"1 Stück"],["Gipfeli",406,8,46,21,60,"1 Stück"],["Haferflocken",372,13.5,59,7,40,"1 Portion"],
-["Müesli",370,9,64,7,50,"1 Portion"],["Cornflakes",378,7,84,.9,30,"1 Portion"],["Ei gekocht",155,13,1.1,11,60,"1 Ei"],
-["Rührei",149,10,1.6,11,120,"2 Eier"],["Milch 3,5 %",64,3.3,4.8,3.5,200,"1 Glas"],["Milch 1,5 %",47,3.4,4.9,1.5,200,"1 Glas"],
-["Haferdrink",46,.7,6.7,1.5,200,"1 Glas"],["Naturjoghurt 3,5 %",61,3.5,4,3.5,150,"1 Becher"],["Griechischer Joghurt 10 %",133,5,4,10,150,"1 Portion"],
-["Skyr",63,11,4,.2,150,"1 Portion"],["Magerquark",67,12,4,.2,250,"1 Becher"],["Hüttenkäse",98,11,3.4,4.3,200,"1 Becher"],
-["Gouda",356,25,0,28,30,"1 Scheibe"],["Mozzarella",254,18,1,19.6,125,"1 Kugel"],["Butter",741,.7,.6,83,10,"1 Portion"],
-["Frischkäse",250,6,3.5,24,30,"1 Portion"],["Hähnchenbrust",110,23,0,1.5,150,"1 Filet"],["Rinderhack",250,17,0,20,125,"1 Portion"],
-["Lachs",208,20,0,13,125,"1 Filet"],["Thunfisch (Dose, natur)",116,26,0,1,150,"1 Dose"],["Salami",380,22,1,32,20,"2 Scheiben"],
-["Kochschinken",107,19,1,3,20,"1 Scheibe"],["Bratwurst",297,13,1,27,100,"1 Stück"],["Schnitzel paniert",230,18,13,12,150,"1 Stück"],
-["Tofu",76,8,1.9,4.8,100,"1 Portion"],["Linsen gekocht",116,9,20,.4,200,"1 Portion"],["Kichererbsen (Dose)",119,7,16,2.6,120,"½ Dose"],
-["Erdnussbutter",588,25,20,50,15,"1 EL"],["Mandeln",579,21,22,50,30,"1 Handvoll"],["Walnüsse",654,15,14,65,30,"1 Handvoll"],
-["Olivenöl",884,0,0,100,10,"1 EL"],["Honig",304,.3,82,0,10,"1 TL"],["Nuss-Nougat-Creme",539,6.3,57.5,31,15,"1 Portion"],
-["Konfitüre",250,.4,60,.1,20,"1 Portion"],["Zucker",400,0,100,0,5,"1 TL"],["Milchschokolade",535,7.6,59,30,25,"4 Stückchen"],
-["Fruchtgummi",343,6.9,77,.5,25,"1 Handvoll"],["Kartoffelchips",536,7,53,34,30,"1 Handvoll"],["Pizza Margherita",266,11,33,10,350,"1 Pizza"],
-["Döner Kebab",215,12,20,10,350,"1 Stück"],["Burger",254,13,26,11,200,"1 Stück"],["Ketchup",112,1.2,26,.2,15,"1 EL"],
-["Mayonnaise",680,1,1.5,75,15,"1 EL"],["Pesto",450,5,6,45,20,"1 Portion"],["Cola",42,0,10.6,0,330,"1 Dose"],
-["Cola Zero",.3,0,0,0,330,"1 Dose"],["Orangensaft",45,.7,10,.2,250,"1 Glas"],["Bier",43,.5,3.6,0,500,"1 Flasche"],
-["Rotwein",85,.1,2.6,0,150,"1 Glas"],["Kaffee schwarz",2,.1,0,0,200,"1 Tasse"],["Cappuccino",40,2,3.5,2,200,"1 Tasse"],
-["Proteinpulver (Whey)",380,75,8,5,30,"1 Scoop"],["Lasagne",135,7,12,6.5,350,"1 Portion"],["Spaghetti Bolognese",130,6.5,16,4.5,400,"1 Teller"],
-["Sushi (Maki)",145,4.5,28,1.5,150,"6 Stück"],["Wrap mit Poulet",190,11,22,6,250,"1 Stück"],["Bananen-Smoothie",60,1,13,.4,250,"1 Glas"]
+// Bäckerei (Schweiz)
+["Butterweggli",330,9,52,9,50,"Stück"],["Weggli (Milchbrötli)",300,9.5,52,6,50,"Stück"],["Buttergipfeli",420,8,42,24,45,"Stück"],
+["Laugengipfeli",390,9,45,19,60,"Stück"],["Schoggigipfeli",420,7,46,23,70,"Stück"],["Nussgipfel",430,8,50,22,100,"Stück"],
+["Laugenbrötli",280,9,54,3,70,"Stück"],["Laugenbrezel",280,9,55,3,90,"Stück"],["Silserli",280,9,54,3,60,"Stück"],
+["Bürli",250,8.5,50,1.2,80,"Stück"],["Brötchen",270,9,52,2,55,"Stück"],["Zopf",330,9,50,10,40,"Scheibe"],
+["Ruchbrot",240,8,48,1.5,40,"Scheibe"],["Halbweissbrot",250,8,50,1.5,40,"Scheibe"],["Vollkornbrot",247,8.5,41,3.4,45,"Scheibe"],
+["Toastbrot",265,8,49,3.5,25,"Scheibe"],["Knäckebrot",360,10,70,2,10,"Scheibe"],["Berliner",380,6,48,18,70,"Stück"],
+["Tortilla-Wrap",310,8.5,52,7,60,"Stück"],
+// Frühstück
+["Haferflocken",372,13.5,59,7,40,"Portion"],["Birchermüesli",120,3.5,17,4,200,"Portion"],["Müesli",370,9,64,7,50,"Portion"],
+["Cornflakes",378,7,84,.9,30,"Portion"],["Ei gekocht",155,13,1.1,11,60,"Ei"],["Spiegelei",196,13.6,.8,15,60,"Ei"],["Rührei",149,10,1.6,11,120,"Portion"],
+// Milchprodukte & Käse
+["Milch 3,5 %",64,3.3,4.8,3.5,200,"Glas"],["Milch 1,5 %",47,3.4,4.9,1.5,200,"Glas"],["Haferdrink",46,.7,6.7,1.5,200,"Glas"],
+["Naturjoghurt 3,5 %",61,3.5,4,3.5,180,"Becher"],["Griechischer Joghurt 10 %",133,5,4,10,150,"Portion"],["Skyr",63,11,4,.2,170,"Becher"],
+["Magerquark",67,12,4,.2,250,"Becher"],["Hüttenkäse",98,11,3.4,4.3,200,"Becher"],["Gruyère",410,29,0,33,30,"Scheibe"],
+["Emmentaler",380,29,0,30,30,"Scheibe"],["Raclettekäse",350,25,0,28,30,"Scheibe"],["Mozzarella",254,18,1,19.6,125,"Kugel"],
+["Butter",741,.7,.6,83,10,"Portion"],["Frischkäse",250,6,3.5,24,30,"Portion"],
+// Fleisch, Fisch, Eiweiss
+["Pouletbrust",110,23,0,1.5,150,"Stück"],["Rindshackfleisch",250,17,0,20,125,"Portion"],["Lachs",208,20,0,13,125,"Stück"],
+["Thunfisch (Dose, natur)",116,26,0,1,130,"Dose"],["Salami",380,22,1,32,10,"Scheibe"],["Schinken",107,19,1,3,20,"Scheibe"],
+["Cervelat",260,12,1,23,100,"Stück"],["Kalbsbratwurst",230,13,1,19,120,"Stück"],["Schnitzel paniert",230,18,13,12,150,"Stück"],
+["Tofu",76,8,1.9,4.8,100,"Portion"],["Linsen gekocht",116,9,20,.4,200,"Portion"],["Kichererbsen (Dose)",119,7,16,2.6,240,"Dose"],
+["Proteinpulver (Whey)",380,75,8,5,30,"Scoop"],
+// Beilagen & Gerichte
+["Kartoffeln gekocht",86,1.7,20,.1,90,"Kartoffel"],["Süsskartoffel gekocht",86,1.6,20,.1,200,"Stück"],["Pommes frites",312,3.4,41,15,150,"Portion"],
+["Rösti",140,2,18,7,200,"Portion"],["Reis gekocht",130,2.7,28,.3,200,"Portion"],["Reis roh",360,7,79,.6,70,"Portion"],
+["Teigwaren gekocht",158,5.8,31,.9,250,"Portion"],["Teigwaren roh",359,13,72,1.5,100,"Portion"],["Älplermagronen",180,7,20,8,350,"Portion"],
+["Lasagne",135,7,12,6.5,350,"Portion"],["Spaghetti Bolognese",130,6.5,16,4.5,400,"Teller"],["Pizza Margherita",266,11,33,10,350,"Pizza"],
+["Döner Kebab",215,12,20,10,350,"Stück"],["Burger",254,13,26,11,200,"Stück"],["Sushi (Maki)",145,4.5,28,1.5,25,"Stück"],
+["Wrap mit Poulet",190,11,22,6,250,"Stück"],
+// Obst & Gemüse
+["Apfel",52,.3,14,.2,150,"Stück"],["Banane",89,1.1,23,.3,120,"Stück"],["Orange",47,.9,12,.1,150,"Stück"],["Mandarine",53,.8,13,.3,70,"Stück"],
+["Birne",57,.4,15,.1,170,"Stück"],["Kiwi",61,1.1,15,.5,75,"Stück"],["Pfirsich",39,.9,10,.3,150,"Stück"],["Erdbeeren",32,.7,7.7,.3,150,"Schale"],
+["Weintrauben",69,.7,18,.2,100,"Handvoll"],["Heidelbeeren",57,.7,14,.3,125,"Schale"],["Avocado",160,2,9,15,150,"Stück"],
+["Tomate",18,.9,3.9,.2,120,"Stück"],["Cherrytomate",18,.9,3.9,.2,15,"Stück"],["Gurke",15,.7,3.6,.1,400,"Stück"],["Karotte",41,.9,10,.2,80,"Stück"],
+["Paprika",31,1,6,.3,150,"Stück"],["Zwiebel",40,1.1,9,.1,80,"Stück"],["Brokkoli",34,2.8,7,.4,150,"Portion"],["Spinat",23,2.9,3.6,.4,150,"Portion"],
+["Eisbergsalat",14,.9,3,.1,80,"Portion"],["Mais (Dose)",86,3.2,19,1.2,140,"Dose"],
+// Aufstriche, Nüsse, Öl
+["Erdnussbutter",588,25,20,50,15,"EL"],["Mandeln",579,21,22,50,30,"Handvoll"],["Walnüsse",654,15,14,65,30,"Handvoll"],
+["Olivenöl",884,0,0,100,10,"EL"],["Honig",304,.3,82,0,10,"TL"],["Nuss-Nougat-Creme",539,6.3,57.5,31,15,"Portion"],
+["Konfitüre",250,.4,60,.1,20,"Portion"],["Zucker",400,0,100,0,5,"TL"],["Ketchup",112,1.2,26,.2,15,"EL"],["Mayonnaise",680,1,1.5,75,15,"EL"],["Pesto",450,5,6,45,20,"Portion"],
+// Snacks & Süsses
+["Milchschokolade",535,7.6,59,30,6,"Rippe"],["Fruchtgummi",343,6.9,77,.5,25,"Handvoll"],["Kartoffelchips",536,7,53,34,30,"Handvoll"],
+// Getränke
+["Cola",42,0,10.6,0,330,"Dose"],["Cola Zero",.3,0,0,0,330,"Dose"],["Rivella Rot",33,0,8,0,500,"Flasche"],["Orangensaft",45,.7,10,.2,250,"Glas"],
+["Ovomaltine-Drink",75,3.5,10,2,250,"Glas"],["Bananen-Smoothie",60,1,13,.4,250,"Glas"],["Bier",43,.5,3.6,0,500,"Flasche"],["Rotwein",85,.1,2.6,0,150,"Glas"],
+["Kaffee schwarz",2,.1,0,0,200,"Tasse"],["Cappuccino",40,2,3.5,2,200,"Tasse"]
 ];
 const DB = RAW.map(r=>({name:r[0],kcal:r[1],p:r[2],c:r[3],f:r[4],pg:r[5],pl:r[6],generic:true}));
+
+// ---------- Einheiten: Stück, Scheibe, Portion … ----------
+const PLURAL={Scheibe:"Scheiben",Schale:"Schalen",Portion:"Portionen",Dose:"Dosen",Kartoffel:"Kartoffeln",Ei:"Eier",Glas:"Gläser",Kugel:"Kugeln",Rippe:"Rippen",
+  Pizza:"Pizzen",Flasche:"Flaschen",Tasse:"Tassen",Scoop:"Scoops",Packung:"Packungen",Tafel:"Tafeln",Keks:"Kekse",Praline:"Pralinen",Waffel:"Waffeln",Kapsel:"Kapseln",Stange:"Stangen"};
+const unitName=pl=>String(pl||"").replace(/^1\s+/,"").trim()||"Portion";
+const unitFor=(u,q)=>q>1?(PLURAL[u]||u):u;
+const fmtQ=q=>{const w=Math.floor(q+1e-9);return Math.abs(q-w-.5)<1e-6?(w?w+"½":"½"):String(+q.toFixed(2)).replace(".",",")};
+const qnum=s=>num(String(s).replace(/(\d*)\s*½/,(m,d)=>(d||"0")+".5"));
+const qtyText=(q,u)=>`${fmtQ(q)} ${unitFor(u,q)}`;
+const portionKey=f=>f.code?"c:"+f.code:"n:"+norm(f.name);
+function withPortion(f){const o=S.portions&&S.portions[portionKey(f)];return o?{...f,pg:o.g,pl:o.u}:f}
 
 // ---------- Schweizer Produktdatenbank (Open Food Facts, offline) ----------
 // [code,name,marke,läden-bitmaske,kcal,prot,kh,fett,zucker,ballast,salz,ges.fett,portion_g,menge,nutriscore,scans]
@@ -348,7 +388,7 @@ function dbLoaded(){
 }
 function dbFailed(){dbState="missing";refreshSearch()}
 function chFood(i){const p=CH[i];return {code:p[0],name:p[1],brand:p[2],stores:p[3],kcal:p[4],p:p[5],c:p[6],f:p[7],sug:p[8],fib:p[9],salt:p[10],sat:p[11],
-  pg:p[12]||0,pl:p[12]?"1 Portion":"",qty:p[13],ns:p[14],scans:p[15]}}
+  pg:p[12]||0,pl:p[12]?(p[16]||"Portion"):"",qty:p[13],ns:p[14],scans:p[15]}}
 function storeBadges(mask){let h="";for(let k=0;k<STORES.length;k++)if(mask&(1<<k))h+=`<span class="st st-${k}">${STORES[k]}</span>`;return h}
 function findByCode(code){
   code=String(code).replace(/\D/g,"");
@@ -371,7 +411,7 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Speicher ----------
 const KEY="fitteller_v1";
 const defProfile=()=>({sex:"m",age:22,height:178,weight:75,target:80,neat:1.35,plan:"lean_bulk",trainDays:[0,2,4],trainMin:60,intensity:5,protein:2.0,fat:1.0,cycling:true});
-const def=()=>({profile:defProfile(),custom:[],days:{},weights:[]});
+const def=()=>({profile:defProfile(),custom:[],days:{},weights:[],portions:{}});
 let S; try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=def()}
 if(!S.profile.plan){const o=S.profile;S.profile=Object.assign(defProfile(),{sex:o.sex,age:o.age,height:o.height,weight:o.weight,target:o.target,
   plan:{lose:"cut",lose_slow:"cut",keep:"keep",gain:"lean_bulk"}[o.goal]||"lean_bulk"})}
@@ -475,7 +515,7 @@ function renderDiary(){
     const es=d.entries.filter(e=>e.meal===id), k=es.reduce((a,e)=>a+e.kcal,0);
     h+=`<div class="group ic">
       <div class="cell mh"><span class="mi" style="--c:${col}">${ic}</span><div class="grow"><b>${name}</b><small>${k?k+" kcal":"Noch nichts eingetragen"}</small></div><button class="plus" data-act="add" data-meal="${id}" aria-label="${name}: hinzufügen">${I.plus}</button></div>
-      ${es.map(e=>swRow(`<div class="cell tap ent" data-act="edit" data-id="${e.id}"><div class="grow"><div class="t1">${esc(e.name)}</div><small>${r0(e.g)} g · K ${r0(e.c)} · P ${r0(e.p)} · F ${r0(e.f)}</small></div><span class="kc num">${e.kcal}</span></div>`,"entry",e.id)).join("")}
+      ${es.map(e=>swRow(`<div class="cell tap ent" data-act="edit" data-id="${e.id}"><div class="grow"><div class="t1">${esc(e.name)}</div><small>${e.pcs?esc(qtyText(e.pcs,unitName(e.pl)))+" · ":""}${r0(e.g)} g · K ${r0(e.c)} · P ${r0(e.p)} · F ${r0(e.f)}</small></div><span class="kc num">${e.kcal}</span></div>`,"entry",e.id)).join("")}
     </div>`;
   }
   const n=Math.max(Math.ceil(g.water/250),d.water/250+1);
@@ -666,7 +706,7 @@ function openAdd(meal){M={meal,mode:"search",q:"",online:null,food:null};openShe
 function recentFoods(){
   const seen=new Set(),out=[];
   for(const dt of Object.keys(S.days).sort().reverse()) for(const e of [...S.days[dt].entries].reverse()){
-    if(seen.has(e.name))continue;seen.add(e.name);out.push({...e.b,name:e.name,brand:e.brand,pg:e.pg,pl:e.pl,lastG:e.g});if(out.length>=12)return out;
+    if(seen.has(e.name))continue;seen.add(e.name);out.push({...e.b,name:e.name,brand:e.brand,pg:e.pg,pl:e.pl,lastG:e.g,lastPcs:e.pcs});if(out.length>=12)return out;
   }
   return out;
 }
@@ -692,7 +732,8 @@ function localSearch(q){
 }
 const nsBadge=f=>f.ns&&"abcde".includes(f.ns)?`<span class="ns ns-${f.ns}" title="Nutri-Score">${f.ns.toUpperCase()}</span>`:"";
 function foodRow(f,i,src){
-  const sub=[f.brand?esc(f.brand):"",f.qty?esc(f.qty):"",f.pl?esc(f.pl)+" ("+r0(f.pg)+" g)":""].filter(Boolean).join(" · ");
+  f=withPortion(f);
+  const sub=[f.brand?esc(f.brand):"",f.qty?esc(f.qty):"",f.pg?`1 ${esc(unitName(f.pl))} = ${n1(f.pg)} g`:""].filter(Boolean).join(" · ");
   return `<div class="cell tap food" data-act="pick" data-src="${src}" data-i="${i}"><div class="grow"><div class="t1">${esc(f.name)}${f.mine?'<span class="tag">Eigen</span>':""}${nsBadge(f)}</div><small>${f.stores?storeBadges(f.stores):""}${sub||"&nbsp;"}</small></div><div class="kc num">${r0(f.kcal)}<small>kcal/100 g</small></div></div>`}
 function searchList(){
   const q=M.q.trim();
@@ -723,14 +764,26 @@ function renderModal(anim){
   const segMode=m=>`<div class="seg">${[["search","Suchen"],["custom","Eigenes"],["quick","Schnell"]].map(a=>`<button class="${m===a[0]?"on":""}" data-act="mode" data-m="${a[0]}">${a[1]}</button>`).join("")}</div>`;
   if(M.food){
     if(!M.editId) left=`<button data-act="back">${I.chevL}Zurück</button>`;
-    const f=M.food, g=M.g, v=calc(f,g||0);
-    const chips=[[100,"100 g"]]; if(f.pg) chips.unshift([f.pg,f.pl||"1 Portion"]); if(f.pg) chips.push([f.pg*2,"2× "+(f.pl||"Portion").replace(/^1 /,"")]);
+    const f=M.food, u=unitName(f.pl), g=curG(), v=calc(f,g||0), pc=M.unit==="pc"&&f.pg>0;
     const row=(n,val,unit,sub)=>`<tr><td class="${sub?"sub":""}">${n}</td><td>${n1(val)} ${unit}</td><td class="amt" data-b="${val}" data-u="${unit}">${n1(val*(g||0)/100)} ${unit}</td></tr>`;
+    let amt;
+    if(pc) amt=`<div class="amount pc"><button class="stp" data-act="step" data-d="-1" aria-label="Weniger">−</button>
+        <div class="qv"><input id="qIn" class="num" type="text" inputmode="decimal" enterkeyhint="done" value="${fmtQ(M.qty)}" aria-label="Anzahl"><span class="unit" id="qUnit">${esc(unitFor(u,M.qty))}</span></div>
+        <button class="stp" data-act="step" data-d="1" aria-label="Mehr">+</button></div>
+      <div class="hint"><span id="qHint">= ${n1(g)} g · 1 ${esc(u)} = ${n1(f.pg)} g</span> · <button class="lnk" data-act="editPg">ändern</button></div>
+      <div class="chips cen">${[0.5,1,2,3,4].map(q=>`<button class="chip ${M.qty===q?"on":""}" data-act="setQ" data-q="${q}">${fmtQ(q)}</button>`).join("")}</div>`;
+    else amt=`<div class="amount"><input id="gIn" class="num" type="text" inputmode="decimal" enterkeyhint="done" value="${r1(M.g)}" aria-label="Menge in Gramm"><span class="unit">g</span></div>
+      <div class="hint">${f.pg?`1 ${esc(u)} = ${n1(f.pg)} g · <button class="lnk" data-act="editPg">ändern</button>`:`<button class="lnk" data-act="editPg">Stückgewicht von der Packung eintragen</button>`}</div>
+      <div class="chips cen">${[50,100,150,200,250].map(x=>`<button class="chip" data-act="setG" data-g="${x}">${x} g</button>`).join("")}</div>`;
+    const pgEdit=M.editPg?`<div class="group mt" id="pgBox"><label class="cell"><span class="lbl">1 Stück wiegt</span><input id="pgIn" class="in num" inputmode="decimal" enterkeyhint="done" placeholder="z. B. 65" value="${f.pg||""}"><span class="unit">g</span></label>
+        <label class="cell"><span class="lbl">Einheit</span><input id="puIn" class="in" placeholder="Stück" value="${f.pg?esc(u):"Stück"}"></label></div>
+      <div class="sf" style="margin-top:-16px">Steht auf der Verpackung, z. B. „1 Brötchen = 65 g“. Die App merkt sich das für dieses Produkt.</div>
+      <button class="btn" data-act="savePg" style="margin-bottom:18px">Übernehmen</button>`:"";
     bd=`<div class="ftitle">${esc(f.name)}${nsBadge(f)}</div>
-      <div class="fsub">${f.stores?storeBadges(f.stores):""}${esc([f.brand,f.qty].filter(Boolean).join(" · "))||(f.generic?"Grundnahrungsmittel":"")}</div>
+      <div class="fsub">${f.stores?storeBadges(f.stores):""}${esc([f.brand,f.qty].filter(Boolean).join(" · "))||(f.generic?"Grundnahrungsmittel · Richtwerte":"")}</div>
       <div class="preview"><div><b class="num">${v.kcal}</b><small>kcal</small></div><div><b class="num">${r0(v.c)}</b><small>Kohlenh.</small></div><div><b class="num">${r0(v.p)}</b><small>Protein</small></div><div><b class="num">${r0(v.f)}</b><small>Fett</small></div></div>
-      <div class="amount"><input id="gIn" class="num" type="text" inputmode="decimal" enterkeyhint="done" value="${g}" aria-label="Menge"><span class="unit">g</span></div>
-      <div class="chips">${chips.map(c=>`<button class="chip" data-act="setG" data-g="${c[0]}">${esc(c[1])}</button>`).join("")}</div>
+      ${f.pg?`<div class="seg" style="margin-bottom:10px">${[["pc",PLURAL[u]||u],["g","Gramm"]].map(a=>`<button class="${(pc?"pc":"g")===a[0]?"on":""}" data-act="setUnit" data-u="${a[0]}">${esc(a[1])}</button>`).join("")}</div>`:""}
+      ${amt}${pgEdit}
       <div class="seg" id="mealSeg">${MEALS.map(m=>`<button class="${m[0]===M.meal?"on":""}" data-act="setMeal" data-m="${m[0]}">${m[4]}</button>`).join("")}</div>
       <div class="card mt" style="padding:6px 16px 4px;margin-bottom:18px"><details><summary class="lnk" style="padding:8px 0;font-size:15px">Nährwerte</summary>
       <table class="nutri"><tr><td></td><td class="sub">pro 100 g</td><td class="sub">Menge</td></tr>
@@ -742,7 +795,8 @@ function renderModal(anim){
     const fr=(id,lab,ph="",mode="text",val="")=>`<label class="cell"><span class="lbl">${lab}</span><input id="${id}" class="in" placeholder="${ph}" inputmode="${mode}" value="${esc(val)}"></label>`;
     bd=`${segMode("custom")}<div class="group mt">${fr("cName","Name","Pflicht")}${fr("cBrand","Marke","optional")}${fr("cCode","Barcode","optional","numeric",M.prefillCode||"")}</div>
       <div class="sh">Nährwerte pro 100 g</div><div class="group">${fr("cK","Kalorien","kcal","decimal")}${fr("cC","Kohlenhydrate","g","decimal")}${fr("cP","Protein","g","decimal")}${fr("cF","Fett","g","decimal")}</div>
-      <div class="sh">Portion</div><div class="group">${fr("cPg","Grösse","g","decimal")}${fr("cPl","Bezeichnung","1 Portion")}</div>
+      <div class="sh">1 Stück / Portion</div><div class="group">${fr("cPg","Gewicht","g, z. B. 65","decimal")}${fr("cPl","Einheit","Stück")}</div>
+      <div class="sf">Dann kannst du einfach Stück eingeben statt Gramm.</div>
       <button class="btn primary" data-act="saveCustom">Sichern & auswählen</button>`;
   } else if(M.mode==="quick"){
     bd=`${segMode("quick")}<div class="group mt"><label class="cell"><span class="lbl">Bezeichnung</span><input id="qName" class="in" value="Schnelleintrag"></label><label class="cell"><span class="lbl">Kalorien</span><input id="qK" class="in num" inputmode="numeric" placeholder="kcal"></label></div>
@@ -758,11 +812,28 @@ function renderModal(anim){
   const b=$("#modal .bd"); b.innerHTML=bd;
   if(anim){b.scrollTop=0;animate(b,anim)} else unanimate(b);
 }
+const curG=()=>M.unit==="pc"&&M.food.pg>0?M.qty*M.food.pg:M.g;
+function updateAmount(){
+  const f=M.food,g=curG(),v=calc(f,g||0),u=unitName(f.pl);
+  const bs=document.querySelectorAll(".preview b");[v.kcal,r0(v.c),r0(v.p),r0(v.f)].forEach((x,i)=>{if(bs[i])bs[i].textContent=x});
+  document.querySelectorAll(".nutri .amt").forEach(td=>td.textContent=n1(td.dataset.b*g/100)+" "+td.dataset.u);
+  const h=$("#qHint"); if(h)h.textContent=`= ${n1(g)} g · 1 ${u} = ${n1(f.pg)} g`;
+  const qu=$("#qUnit"); if(qu)qu.textContent=unitFor(u,M.qty);
+  document.querySelectorAll('[data-act="setQ"]').forEach(c=>c.classList.toggle("on",+c.dataset.q===M.qty));
+}
+function setQty(q,fromInput){
+  M.qty=Math.max(.25,Math.min(99,Math.round(q*4)/4)); if(!fromInput){const i=$("#qIn");if(i){i.value=fmtQ(M.qty);i.classList.remove("bump");void i.offsetWidth;i.classList.add("bump")}}
+  updateAmount();
+}
 function pickFood(f){
+  f=withPortion(f);
   const o=v=>v==null||v===""?null:+v;
   M.food={name:f.name,brand:f.brand||"",code:f.code||"",stores:f.stores||0,qty:f.qty||"",ns:f.ns||"",kcal:+f.kcal,p:+f.p,c:+f.c,f:+f.f,generic:!!f.generic,
     sug:o(f.sug),fib:o(f.fib),salt:o(f.salt),sat:o(f.sat),pg:+f.pg||0,pl:f.pl||"",fromOnline:!!f.fromOnline};
-  M.g=f.lastG||f.pg||100;document.activeElement?.blur?.();renderModal("a-push")}
+  M.food.pl=M.food.pg?unitName(f.pl):"";
+  if(M.food.pg&&(f.lastPcs||!f.lastG)){M.unit="pc";M.qty=f.lastPcs||1;M.g=M.qty*M.food.pg}
+  else{M.unit="g";M.g=f.lastG||100;M.qty=1}
+  M.editPg=false;document.activeElement?.blur?.();renderModal("a-push")}
 function offToFood(p){const n=p.nutriments||{};let kcal=n["energy-kcal_100g"];if(kcal==null&&n["energy_100g"]!=null)kcal=n["energy_100g"]/4.184;
   return {code:p.code||"",name:p.product_name_de||p.product_name||p.product_name_fr||p.product_name_it,brand:(p.brands||"").split(",")[0].trim(),qty:p.quantity||"",
     ns:(p.nutriscore_grade||"").length===1?p.nutriscore_grade:"",kcal:r0(+kcal||0),p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,
@@ -787,11 +858,11 @@ async function searchOnline(){
   refreshSearch();
 }
 function confirmAdd(){
-  const g=num($("#gIn").value);
+  const g=r1(curG());
   if(!(g>0))return toast("Bitte eine Menge eingeben");
-  const f=M.food, v=calc(f,g), meal=M.meal;
+  const f=M.food, v=calc(f,g), meal=M.meal, pcs=M.unit==="pc"&&f.pg>0?M.qty:undefined;
   const b={kcal:f.kcal,p:f.p,c:f.c,f:f.f,sug:f.sug,fib:f.fib,salt:f.salt,sat:f.sat,code:f.code,stores:f.stores,qty:f.qty,ns:f.ns};
-  const entry={id:M.editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),meal,name:f.name,brand:f.brand,g,...v,b,pg:f.pg,pl:f.pl};
+  const entry={id:M.editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),meal,name:f.name,brand:f.brand,g,...v,b,pg:f.pg,pl:f.pl,pcs};
   const d=mutDay(cur), edit=M.editId;
   if(edit){const i=d.entries.findIndex(e=>e.id===edit);d.entries[i]=entry}else d.entries.push(entry);
   if(f.fromOnline&&!S.custom.some(c=>(f.code&&c.code===f.code)||(c.name===f.name&&(c.brand||"")===f.brand))) S.custom.unshift({...b,name:f.name,brand:f.brand,pg:f.pg,pl:f.pl});
@@ -905,7 +976,7 @@ document.addEventListener("click",e=>{
     case "add":openAdd(t.dataset.meal);break;
     case "swdel":delSw(t.closest(".sw"));break;
     case "edit":{const en=getDay(cur).entries.find(x=>x.id===t.dataset.id);if(!en)break;
-      M={meal:en.meal,mode:"search",q:"",editId:en.id,food:{name:en.name,brand:en.brand,...en.b,pg:en.pg,pl:en.pl},g:en.g};openSheet();renderModal();}break;
+      M={meal:en.meal,mode:"search",q:"",editId:en.id,food:{name:en.name,brand:en.brand,...en.b,pg:en.pg||0,pl:en.pg?unitName(en.pl):""},g:en.g,unit:en.pcs&&en.pg?"pc":"g",qty:en.pcs||1,editPg:false};openSheet();renderModal();}break;
     case "delEntry":{const id=M.editId;closeModal();const d=mutDay(cur);d.entries=d.entries.filter(x=>x.id!==id);save();render();toast("Eintrag gelöscht");}break;
     case "water":{const d=mutDay(cur),i=+t.dataset.i;d.water=(i+1)*250===d.water?i*250:(i+1)*250;save();
       const gs=document.querySelectorAll(".glass"); if(d.water/250>=gs.length)return render();
@@ -929,11 +1000,21 @@ document.addEventListener("click",e=>{
     case "scanClose":closeScanner();break;
     case "scanManual":{const v=$("#manCode").value.replace(/\D/g,"");if(v.length>=8){closeScanner();onBarcode(v)}else toast("Mindestens 8 Ziffern");}break;
     case "back":M.food=null;renderModal("a-pop");break;
-    case "setG":$("#gIn").value=r1(+t.dataset.g);$("#gIn").dispatchEvent(new Event("input",{bubbles:true}));break;
+    case "setG":$("#gIn").value=r1(+t.dataset.g);M.g=+t.dataset.g;updateAmount();break;
+    case "setQ":setQty(+t.dataset.q);break;
+    case "step":{const d=+t.dataset.d,q=M.qty;setQty(d>0?(q<1?1:Math.floor(q+1e-9)+1):(q<=1?.5:Math.ceil(q-1e-9)-1));}break;
+    case "setUnit":{const nu=t.dataset.u;if(nu===M.unit)break;
+      if(nu==="g"){M.g=r1(curG())}else{M.qty=Math.max(.5,Math.round(M.g/M.food.pg*2)/2)}
+      M.unit=nu;renderModal();}break;
+    case "editPg":M.editPg=!M.editPg;renderModal();if(M.editPg)setTimeout(()=>$("#pgIn")?.focus(),50);break;
+    case "savePg":{const pg=num($("#pgIn").value),u=($("#puIn").value.trim()||"Stück").replace(/^1\s+/,"");
+      if(!(pg>0&&pg<=2000))return toast("Gewicht in Gramm eingeben");
+      S.portions=S.portions||{};S.portions[portionKey(M.food)]={g:pg,u};save();
+      M.food.pg=pg;M.food.pl=u;M.unit="pc";M.qty=1;M.editPg=false;renderModal();toast(`Gemerkt: 1 ${u} = ${n1(pg)} g`);}break;
     case "confirm":confirmAdd();break;
     case "saveCustom":{const n=$("#cName").value.trim(),k=num($("#cK").value);
       if(!n||!(k>=0))return toast("Name und Kalorien angeben");
-      const f={name:n,brand:$("#cBrand").value.trim(),code:$("#cCode").value.replace(/\D/g,""),kcal:k,p:num($("#cP").value)||0,c:num($("#cC").value)||0,f:num($("#cF").value)||0,pg:num($("#cPg").value)||0,pl:$("#cPl").value.trim()||($("#cPg").value?"1 Portion":"")};
+      const f={name:n,brand:$("#cBrand").value.trim(),code:$("#cCode").value.replace(/\D/g,""),kcal:k,p:num($("#cP").value)||0,c:num($("#cC").value)||0,f:num($("#cF").value)||0,pg:num($("#cPg").value)||0,pl:$("#cPl").value.trim()||($("#cPg").value?"Stück":"")};
       S.custom.unshift(f);save();pickFood(f);}break;
     case "saveQuick":{const k=num($("#qK").value);if(!(k>0))return toast("Kalorien angeben");
       mutDay(cur).entries.push({id:Date.now().toString(36),meal:M.meal,name:$("#qName").value.trim()||"Schnelleintrag",brand:"",g:100,kcal:r0(k),p:0,c:0,f:0,b:{kcal:k,p:0,c:0,f:0},pg:0,pl:""});
@@ -950,9 +1031,8 @@ document.addEventListener("input",e=>{
   if(ps){const el=e.target;S.profile[ps]=parseFloat(el.value);el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");
     $("#sv-"+ps).textContent=n1(S.profile[ps])+" "+el.dataset.u;renderPlanOut();clearTimeout(save._t);save._t=setTimeout(save,300);return}
   if(e.target.id==="q"){M.q=e.target.value;M.online=null;refreshSearch()}
-  if(e.target.id==="gIn"){M.g=num(e.target.value)||0;
-    const v=calc(M.food,M.g),bs=document.querySelectorAll(".preview b");[v.kcal,r0(v.c),r0(v.p),r0(v.f)].forEach((x,i)=>bs[i].textContent=x);
-    document.querySelectorAll(".nutri .amt").forEach(td=>td.textContent=n1(td.dataset.b*M.g/100)+" "+td.dataset.u)}
+  if(e.target.id==="gIn"){M.g=num(e.target.value)||0;updateAmount()}
+  if(e.target.id==="qIn"){const q=qnum(e.target.value);if(q>0)setQty(q,true)}
 });
 document.addEventListener("change",e=>{
   const k=e.target.dataset.p;
@@ -966,7 +1046,8 @@ document.addEventListener("keydown",e=>{
   if(e.key!=="Enter")return;
   const id=e.target.id;
   if(id==="q"){e.target.blur();if(M.q.trim()&&(!M._loc||!M._loc.length||/^\d{8,14}$/.test(M.q.trim())))searchOnline()}
-  if(id==="gIn")confirmAdd();
+  if(id==="gIn"||id==="qIn")confirmAdd();
+  if(id==="pgIn"||id==="puIn")$('[data-act="savePg"]').click();
   if(id==="wIn")$('[data-act="addW"]').click();
   if(id==="manCode")$('[data-act="scanManual"]').click();
   if(e.target.classList.contains("in"))e.target.blur();

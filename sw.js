@@ -1,5 +1,5 @@
 ﻿// FitTeller Service Worker: App + Produktdatenbank offline verfügbar machen
-const CACHE = "fitteller-v5";
+const CACHE = "fitteller-v6";
 const ASSETS = ["./", "index.html", "vendor/zxing.min.js", "data/products.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

@@ -18,6 +18,37 @@ public static class OffFilter {
     new[]{" globus"},
     new[]{" landi"," agri natura"}
   };
+  // ---- Portionen: "1 Brötchen (65 g)", "1 slice (30g)", "4 x 65 g" ----
+  static readonly System.Text.RegularExpressions.Regex RxG=new System.Text.RegularExpressions.Regex(@"(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+  static readonly System.Text.RegularExpressions.Regex RxMulti=new System.Text.RegularExpressions.Regex(@"(\d+)\s*[x×\*]\s*(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+  // Schlüsselwort (klein, mehrsprachig) -> deutsche Einheit
+  static readonly string[][] UNITS=new string[][]{
+    new[]{"weggli","Weggli"},new[]{"gipfeli","Gipfeli"},new[]{"croissant","Gipfeli"},new[]{"brötchen","Brötchen"},new[]{"brötli","Brötli"},new[]{"semmel","Brötchen"},new[]{"roll","Brötchen"},new[]{"bun","Brötchen"},new[]{"petit pain","Brötchen"},
+    new[]{"scheibe","Scheibe"},new[]{"slice","Scheibe"},new[]{"tranche","Scheibe"},new[]{"fetta","Scheibe"},
+    new[]{"riegel","Riegel"},new[]{"barre","Riegel"},new[]{"bar","Riegel"},new[]{"barretta","Riegel"},
+    new[]{"becher","Becher"},new[]{"pot","Becher"},new[]{"cup","Becher"},new[]{"vasetto","Becher"},
+    new[]{"flasche","Flasche"},new[]{"bottle","Flasche"},new[]{"bouteille","Flasche"},new[]{"bottiglia","Flasche"},
+    new[]{"dose","Dose"},new[]{"can","Dose"},new[]{"canette","Dose"},new[]{"lattina","Dose"},
+    new[]{"glas","Glas"},new[]{"glass","Glas"},new[]{"verre","Glas"},new[]{"bicchiere","Glas"},
+    new[]{"tasse","Tasse"},new[]{"mug","Tasse"},
+    new[]{"esslöffel","EL"},new[]{"tablespoon","EL"},new[]{"tbsp","EL"},new[]{"cuillère à soupe","EL"},new[]{"cucchiaio","EL"},new[]{"el ","EL"},
+    new[]{"teelöffel","TL"},new[]{"teaspoon","TL"},new[]{"tsp","TL"},new[]{"cuillère à café","TL"},new[]{"tl ","TL"},
+    new[]{"keks","Keks"},new[]{"guetzli","Guetzli"},new[]{"biscuit","Keks"},new[]{"cookie","Keks"},new[]{"biscotto","Keks"},new[]{"cracker","Cracker"},
+    new[]{"tafel","Tafel"},new[]{"kugel","Kugel"},new[]{"praline","Praline"},new[]{"waffel","Waffel"},new[]{"wafer","Waffel"},
+    new[]{"beutel","Beutel"},new[]{"sachet","Beutel"},new[]{"bag","Beutel"},new[]{"packung","Packung"},new[]{"pack","Packung"},new[]{"paquet","Packung"},
+    new[]{"kapsel","Kapsel"},new[]{"capsule","Kapsel"},new[]{"würfel","Würfel"},new[]{"cube","Würfel"},
+    new[]{"ei ","Ei"},new[]{"egg","Ei"},new[]{"oeuf","Ei"},new[]{"œuf","Ei"},new[]{"wurst","Stück"},new[]{"stange","Stange"},new[]{"stick","Stange"},
+    new[]{"stück","Stück"},new[]{"stk","Stück"},new[]{"piece","Stück"},new[]{"pièce","Stück"},new[]{"pezzo","Stück"},new[]{"pcs","Stück"},new[]{"unit","Stück"},
+    new[]{"portion","Portion"},new[]{"serving","Portion"},new[]{"porzione","Portion"}
+  };
+  static string UnitOf(string s){
+    s=" "+s.ToLowerInvariant()+" "; int par=s.IndexOf('('); string head=par>0?s.Substring(0,par)+" ":s;
+    foreach(var u in UNITS) if(head.Contains(u[0])) return u[1];
+    foreach(var u in UNITS) if(s.Contains(u[0])) return u[1];
+    return "";
+  }
+  static double ParseG(System.Text.RegularExpressions.Match m,int grp){ return Num(m.Groups[grp].Value.Replace(',','.')); }
+  public static int withPortion=0, withPiece=0;
   public static string Header(string path){ using(var gz=new GZipStream(File.OpenRead(path),CompressionMode.Decompress)) using(var r=new StreamReader(gz,Encoding.UTF8)) return r.ReadLine(); }
   public static string Run(string path, string outPath){
     var stores = new string[]{"migros","coop","lidl","aldi","denner","volg","manor","spar","globus","landi"};
@@ -28,7 +59,7 @@ public static class OffFilter {
       Func<string,int> I = n => ix.ContainsKey(n)?ix[n]:-1;
       int cCode=I("code"),cName=I("product_name"),cBrand=I("brands"),cStores=I("stores"),cCountries=I("countries_en"),cKcal=I("energy-kcal_100g"),cKj=I("energy_100g"),
           cP=I("proteins_100g"),cC=I("carbohydrates_100g"),cF=I("fat_100g"),cSug=I("sugars_100g"),cFib=I("fiber_100g"),cSalt=I("salt_100g"),cSat=I("saturated-fat_100g"),
-          cServ=I("serving_quantity"),cQty=I("quantity"),cNs=I("nutriscore_grade"),cScans=I("unique_scans_n");
+          cServ=I("serving_quantity"),cServSize=I("serving_size"),cQty=I("quantity"),cNs=I("nutriscore_grade"),cScans=I("unique_scans_n");
       w.Write("window.CH_PRODUCTS=[\n"); var seen=new HashSet<string>(); long lines=0; int kept=0; string line; bool first=true;
       while((line=r.ReadLine())!=null){
         lines++; var p=line.Split('\t'); if(p.Length<h.Length-5) continue;
@@ -52,13 +83,25 @@ public static class OffFilter {
         if(kcal<0||kcal>950||pr<0&&cb<0&&ft<0) continue; if(pr>100||cb>100||ft>100) continue;
         if(!seen.Add(code)) continue;
         string brand=Clean(G(cBrand).Split(',')[0]); if(brand.Length>40) brand=brand.Substring(0,40);
-        double serv=Num(G(cServ)); if(serv>2000) serv=-1; string qty=Clean(G(cQty)); if(qty.Length>20) qty="";
+        string qtyRaw=Clean(G(cQty)), servTxt=Clean(G(cServSize));
+        double serv=Num(G(cServ)); if(serv>1500) serv=-1;
+        if(serv<=0){ var mg=RxG.Match(servTxt); if(mg.Success) serv=ParseG(mg,1); if(serv>1500) serv=-1; }
+        string unit=servTxt.Length>0?UnitOf(servTxt):"";
+        var mm=RxMulti.Match(qtyRaw);
+        if(mm.Success){ double piece=ParseG(mm,2), cnt=Num(mm.Groups[1].Value);
+          if(piece>0&&piece<=1500&&cnt>1&&cnt<=60){
+            if(serv<=0){ serv=piece; unit="Stück"; }
+            else if((unit==""||unit=="Portion")&&Math.Abs(serv-piece)<1) unit="Stück";
+          } }
+        if(serv>0&&unit=="") unit="Portion";
+        if(serv>0){ withPortion++; if(unit!="Portion") withPiece++; }
+        string qty=qtyRaw.Length>20?"":qtyRaw;
         double scans=Num(G(cScans));
-        w.Write((first?"":",\n")+"[\""+Esc(code)+"\",\""+Esc(name)+"\",\""+Esc(brand)+"\","+mask+","+Math.Round(kcal)+","+F(pr)+","+F(cb)+","+F(ft)+","+F(Num(G(cSug)))+","+F(Num(G(cFib)))+","+F(Num(G(cSalt)))+","+F(Num(G(cSat)))+","+(serv>0?F(serv):"0")+",\""+Esc(qty)+"\",\""+Esc(G(cNs).Length==1?G(cNs):"")+"\","+(scans>0?(long)scans:0)+"]");
+        w.Write((first?"":",\n")+"[\""+Esc(code)+"\",\""+Esc(name)+"\",\""+Esc(brand)+"\","+mask+","+Math.Round(kcal)+","+F(pr)+","+F(cb)+","+F(ft)+","+F(Num(G(cSug)))+","+F(Num(G(cFib)))+","+F(Num(G(cSalt)))+","+F(Num(G(cSat)))+","+(serv>0?F(serv):"0")+",\""+Esc(qty)+"\",\""+Esc(G(cNs).Length==1?G(cNs):"")+"\","+(scans>0?(long)scans:0)+",\""+(serv>0?Esc(unit):"")+"\"]");
         first=false; kept++;
       }
       w.Write("\n];\n");
-      return "lines="+lines+" kept="+kept;
+      return "lines="+lines+" kept="+kept+" withPortion="+withPortion+" withPieceUnit="+withPiece;
     }
   }
 }
