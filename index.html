@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FitTeller – Kalorienzähler</title>
-<meta name="theme-color" content="#2fa36b">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1b1b18" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FitTeller">
@@ -131,97 +131,70 @@ svg text{fill:var(--muted);font-size:10px}
 #scanner .bottom input{width:60%;padding:10px;border-radius:10px;border:0;text-align:center;color:#111}
 #scanner .x{background:rgba(255,255,255,.2);color:#fff}
 
-/* ================= Design v2 – farbig ================= */
-:root{--bg:#f3f4fa;--card:#fff;--text:#14162b;--muted:#6b7090;--line:#e8e9f3;
-  --green:#10b981;--green2:#d9f7ec;--teal:#14b8a6;--sky:#0ea5e9;--orange:#f97316;--blue:#3b82f6;--purple:#8b5cf6;--pink:#ec4899;--yellow:#f59e0b;--red:#ef4444;
-  --grad:linear-gradient(135deg,#10b981 0%,#14b8a6 45%,#0ea5e9 100%);
-  --grad-warm:linear-gradient(135deg,#f97316 0%,#ec4899 100%);
-  --grad-violet:linear-gradient(135deg,#6366f1 0%,#a855f7 55%,#ec4899 100%);
-  --shadow:0 8px 28px rgba(30,34,90,.08),0 1px 2px rgba(30,34,90,.06);--radius:22px}
-@media (prefers-color-scheme:dark){:root{--bg:#0c0e19;--card:#161a2c;--text:#eef0ff;--muted:#9199c2;--line:#252a45;--green2:#113a30;--shadow:0 8px 28px rgba(0,0,0,.4)}}
-body{background:var(--bg) radial-gradient(900px 380px at 50% -160px,rgba(20,184,166,.22),transparent 70%) no-repeat}
-#app{padding-bottom:120px}
-header h1{font-size:25px;font-weight:850;letter-spacing:-.6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-header h1 span{color:inherit}
-.card{border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
-.scanbtn{background:var(--grad);box-shadow:0 6px 16px rgba(20,184,166,.38)}
-.datenav{background:var(--card);border-radius:18px;padding:6px;box-shadow:var(--shadow)}
-.datenav button{background:var(--bg)}
-.datenav .lbl{font-size:16px}
-/* Hero */
-.hero{background:var(--grad);color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(14,165,233,.28)}
-.hero.over{background:var(--grad-warm);box-shadow:0 14px 34px rgba(236,72,153,.28)}
-.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
-.hero::before{width:220px;height:220px;right:-70px;top:-90px}.hero::after{width:120px;height:120px;left:-40px;bottom:-60px}
-.hero .sumrow{color:rgba(255,255,255,.85)}.hero .sumrow b{color:#fff}
-.hero .ring .small{color:rgba(255,255,255,.9)}
-.hero .macros{position:relative;z-index:1}
-.hero .macro{background:rgba(255,255,255,.17);border-radius:14px;padding:9px 10px}
-.hero .macro .n{color:rgba(255,255,255,.92);font-weight:600}
-.hero .bar{background:rgba(255,255,255,.28);height:7px}
-.daytag{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.22);padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:12px;position:relative;z-index:1}
-/* Mahlzeiten */
-.meal h3{gap:12px}
-.meal h3 .ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:none}
-.meal h3 .k{background:var(--bg);padding:3px 9px;border-radius:10px;font-weight:650}
-.addbtn{width:38px;height:38px;border-radius:13px;box-shadow:0 6px 14px rgba(0,0,0,.14)}
-.m-breakfast .ico{background:linear-gradient(135deg,#fde68a,#fb923c)}.m-breakfast .addbtn{background:linear-gradient(135deg,#fbbf24,#f97316)}
-.m-lunch .ico{background:linear-gradient(135deg,#a7f3d0,#10b981)}.m-lunch .addbtn{background:linear-gradient(135deg,#34d399,#0d9488)}
-.m-dinner .ico{background:linear-gradient(135deg,#c7d2fe,#8b5cf6)}.m-dinner .addbtn{background:linear-gradient(135deg,#818cf8,#7c3aed)}
-.m-snack .ico{background:linear-gradient(135deg,#fbcfe8,#ec4899)}.m-snack .addbtn{background:linear-gradient(135deg,#f472b6,#db2777)}
-.entry .kc{background:var(--bg);padding:3px 8px;border-radius:9px;font-size:13px}
-/* Wasser */
-.watercard{background:linear-gradient(135deg,#e0f2fe,#e0e7ff)}
-@media (prefers-color-scheme:dark){.watercard{background:linear-gradient(135deg,#0b2a44,#1b1f4d)}}
-.glass{border-color:var(--sky);border-width:2.5px}.glass.full::after{background:linear-gradient(#38bdf8,#3b82f6);opacity:1}
-/* Tab-Leiste */
-nav.tabs{left:12px;right:12px;bottom:12px;margin:0 auto;max-width:516px;border-radius:24px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,22,60,.16);padding:6px;gap:4px;
-  background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);margin-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{border-radius:18px;padding:8px 0;transition:background .2s,color .2s}
-nav.tabs button.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(20,184,166,.35)}
-/* Buttons, Chips, Felder */
-.btn.primary{background:var(--grad);box-shadow:0 6px 16px rgba(20,184,166,.3)}
-.btn{background:color-mix(in srgb,var(--green) 14%,var(--card));color:var(--teal)}
-.chip.on{background:var(--grad);border-color:transparent;color:#fff}
-.tint{--x:var(--green);background:color-mix(in srgb,var(--x) 13%,var(--card))!important}
-.tint b{color:var(--x)}
-.t-orange{--x:var(--orange)}.t-blue{--x:var(--blue)}.t-purple{--x:var(--purple)}.t-pink{--x:var(--pink)}.t-sky{--x:var(--sky)}.t-yellow{--x:var(--yellow)}
-h2{display:flex;align-items:center;gap:10px;font-size:17px}
-h2 .hi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--bg)}
-.toast{background:#14162b;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);bottom:96px}
-.sheet{border-radius:26px 26px 0 0}
-input[type=range]{width:100%;accent-color:var(--teal)}
+/* ================= Design: ruhig & natürlich ================= */
+:root{--bg:#f6f4ef;--card:#fffefb;--text:#2d2b27;--muted:#8b867b;--line:#e8e4da;
+  --green:#5f7d5c;--green2:#ecf0e7;--carb:#cfa15f;--prot:#6f8ea8;--fat:#c48a6c;
+  --orange:#c48a6c;--blue:#6f8ea8;--purple:#9a8aa6;--red:#b9614c;--sky:#7aa2b8;--radius:18px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b18;--card:#242420;--text:#ebe9e2;--muted:#9a958a;--line:#34332d;--green:#93b08e;--green2:#2b3328}}
+body{background:var(--bg)}
+#app{padding-bottom:96px}
+header h1{font-family:var(--serif);font-weight:600;font-size:25px;letter-spacing:-.2px}
+header h1 span{color:var(--green)}
+.card{border:1px solid var(--line);box-shadow:none;border-radius:var(--radius);padding:18px}
+.scanbtn{background:var(--green);border-radius:50%}
+.datenav button{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.datenav .lbl{font-family:var(--serif);font-size:18px;font-weight:600}
+.ring .big{font-family:var(--serif);font-weight:600;font-size:32px}
+.macro{min-width:0}
+.daytag{display:inline-block;color:var(--green);background:var(--green2);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:12px}
+.meal h3{gap:12px;font-weight:600}
+.meal h3 .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:18px;flex:none}
+.meal h3 .k{font-weight:500}
+.addbtn{background:var(--green2);color:var(--green);width:34px;height:34px;font-size:22px}
+.addbtn:hover{background:var(--green);color:#fff}
+.glass{border-color:var(--sky)}.glass.full::after{background:var(--sky);opacity:.8}
+nav.tabs{border-top:1px solid var(--line);background:var(--card)}
+nav.tabs button .ic{filter:grayscale(1);opacity:.55}
+nav.tabs button.on{color:var(--green)}
+nav.tabs button.on .ic{filter:none;opacity:1}
+.btn{background:var(--green2);color:var(--green)}
+.btn.primary{background:var(--green);color:#fff}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.tint{background:var(--bg)}
+h2{font-family:var(--serif);font-weight:600;font-size:18px}
+h2 .hi{display:none}
+.toast{background:var(--text);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--green)}
+.sheet{border-radius:22px 22px 0 0}
 /* Plan-Tab */
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.plan{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;cursor:pointer}
-.plan b{display:block;font-size:14px}.plan small{color:var(--muted);font-size:11.5px}
-.plan.on{border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.15)}
-.plan.on small{color:rgba(255,255,255,.88)}
-.plan.p-cut_hard.on{background:linear-gradient(135deg,#f43f5e,#f97316)}.plan.p-cut.on{background:linear-gradient(135deg,#f97316,#f59e0b)}
-.plan.p-keep.on{background:linear-gradient(135deg,#0ea5e9,#6366f1)}.plan.p-lean_bulk.on{background:linear-gradient(135deg,#10b981,#14b8a6)}
-.plan.p-bulk.on{background:linear-gradient(135deg,#8b5cf6,#ec4899)}
-.wds{display:flex;gap:6px;margin:6px 0 4px}
-.wd{flex:1;border:0;border-radius:12px;padding:10px 0;background:var(--bg);cursor:pointer;font-weight:650;font-size:13px;color:var(--muted)}
-.wd.on{background:var(--grad-violet);color:#fff}
-.sl{margin:14px 0 6px}.sl .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.sl .lab b{color:var(--text)}
-.result{background:var(--grad-violet);color:#fff;border:0;box-shadow:0 14px 34px rgba(139,92,246,.3)}
-.result .big{font-size:42px;font-weight:850;letter-spacing:-1px;line-height:1}
-.result .sub{color:rgba(255,255,255,.88);font-size:13px}
-.result .pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.result .pill{background:rgba(255,255,255,.17);border-radius:14px;padding:10px}
-.result .pill b{display:block;font-size:20px}.result .pill small{color:rgba(255,255,255,.85);font-size:11.5px}
-.mbar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:12px 0 8px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plan{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 12px;text-align:left;cursor:pointer}
+.plan b{display:block;font-size:14px;font-weight:600}.plan small{color:var(--muted);font-size:12px}
+.plan.on{border-color:var(--green);background:var(--green2)}
+.wds{display:flex;gap:6px;margin:8px 0 4px}
+.wd{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:9px 0;background:var(--card);cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.wd.on{background:var(--green);border-color:var(--green);color:#fff}
+.sl{margin:16px 0 6px}.sl .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.sl .lab b{color:var(--text)}
+.result .sub{color:var(--muted);font-size:13px}
+.result .big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.1;margin:4px 0}
+.result .pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.result .pill{background:var(--bg);border-radius:14px;padding:11px 12px}
+.result .pill b{display:block;font-size:19px;font-weight:600}.result .pill small{color:var(--muted);font-size:12px}
+.mbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:6px 0 12px;gap:2px}
 .mbar i{display:block;height:100%}
 .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.legend div{border-radius:12px;padding:10px;text-align:center}
-.legend b{display:block;font-size:18px}.legend small{font-size:11px;color:var(--muted)}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
-.switch{position:relative;width:48px;height:28px;flex:none}
+.legend div{border-radius:12px;padding:10px;text-align:center;background:var(--bg)}
+.legend b{display:block;font-size:18px;font-weight:600}.legend small{font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 2px}
+.switch{position:relative;width:46px;height:27px;flex:none}
 .switch input{opacity:0;width:0;height:0}
 .switch span{position:absolute;inset:0;background:var(--line);border-radius:20px;cursor:pointer;transition:.2s}
-.switch span::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.switch input:checked+span{background:var(--teal)}.switch input:checked+span::before{transform:translateX(20px)}
-.tip{border-radius:14px;padding:12px 14px;font-size:13px;margin-top:10px}
+.switch span::before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--green)}.switch input:checked+span::before{transform:translateX(19px)}
+.tip{border-radius:14px;padding:12px 14px;font-size:13px;margin-top:12px;background:var(--green2);line-height:1.5}
+.tip.neutral{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -373,19 +346,19 @@ function renderDiary(){
   const mac=(n,v,goal,col)=>`<div class="macro"><div class="n">${n}</div><div class="bar"><i style="width:${Math.min(v/goal*100,100)}%;background:${col}"></i></div><div class="v">${r0(v)} / ${goal} g</div></div>`;
   const pl=PLANS.find(x=>x[0]===S.profile.plan)||PLANS[3];
   let h=`<div class="datenav"><button data-act="prev">‹</button><span class="lbl">${dateLabel(cur)}</span><button data-act="next">›</button></div>
-  <div class="card hero ${over?"over":""}">
-    <div class="daytag">${g.train?"🏋️ Trainingstag":"😴 Ruhetag"} · ${pl[1]}</div>
-    <div class="summary" style="position:relative;z-index:1">
-      <div class="ring"><svg width="140" height="140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="13"/>
-        <circle cx="70" cy="70" r="${R}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .5s"/></svg>
-        <div class="mid"><div class="big">${Math.abs(rem)}</div><div class="small">${over?"kcal drüber":"kcal übrig"}</div></div></div>
+  <div class="card">
+    <div class="daytag">${g.train?"Trainingstag":"Ruhetag"} · ${pl[1]}</div>
+    <div class="summary">
+      <div class="ring"><svg width="140" height="140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="10"/>
+        <circle cx="70" cy="70" r="${R}" fill="none" stroke="${over?"var(--red)":"var(--green)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .5s"/></svg>
+        <div class="mid"><div class="big" style="${over?"color:var(--red)":""}">${Math.abs(rem)}</div><div class="small">${over?"kcal drüber":"kcal übrig"}</div></div></div>
       <div class="sumside">
         <div class="sumrow"><span>Ziel</span><b>${g.kcal} kcal</b></div>
         <div class="sumrow"><span>Gegessen</span><b>${t.kcal} kcal</b></div>
         <div class="sumrow"><span>Wasser</span><b>${(d.water/1000).toLocaleString("de-DE")} / ${(g.water/1000).toLocaleString("de-DE")} l</b></div>
       </div>
     </div>
-    <div class="macros">${mac("Kohlenhydrate",t.c,g.c,"#fde047")}${mac("Protein",t.p,g.p,"#fff")}${mac("Fett",t.f,g.f,"#fbcfe8")}</div>
+    <div class="macros">${mac("Kohlenhydrate",t.c,g.c,"var(--carb)")}${mac("Protein",t.p,g.p,"var(--prot)")}${mac("Fett",t.f,g.f,"var(--fat)")}</div>
   </div>`;
   for(const [id,name,ic] of MEALS){
     const es=d.entries.filter(e=>e.meal===id), k=es.reduce((a,e)=>a+e.kcal,0);
@@ -435,15 +408,12 @@ function weightChart(ws){
 function kcalChart(days,kc,goalsArr){
   const W=480,H=170,mx=Math.max(...goalsArr.map(g=>g*1.25),...kc), bw=(W-20)/7;
   const y=v=>H-22-v/mx*(H-34);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs>
-    <linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
-    <linearGradient id="gHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#f97316"/></linearGradient>
-    <linearGradient id="gLo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
-    ${kc.map((k,i)=>{const g=goalsArr[i],x=10+i*bw;const fill=k>g*1.1?"url(#gHi)":k<g*.9?"url(#gLo)":"url(#gOk)";
-      return `<rect x="${x+bw*.18}" y="${y(g)}" width="${bw*.64}" height="${H-22-y(g)}" rx="8" fill="var(--line)" opacity=".7"/>
-      <rect x="${x+bw*.18}" y="${y(k)}" width="${bw*.64}" height="${H-22-y(k)}" rx="8" fill="${fill}"><title>${k} / ${g} kcal</title></rect>
-      <text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${new Date(days[i]+"T12:00").toLocaleDateString("de-DE",{weekday:"short"})}${isTrainDay(days[i])?" 🏋":""}</text>`}).join("")}
-    </svg><div class="muted" style="font-size:11px;text-align:center">Grauer Balken = Tagesziel · türkis = im Ziel · gelb = zu wenig · pink = zu viel</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">
+    ${kc.map((k,i)=>{const g=goalsArr[i],x=10+i*bw;const fill=k>g*1.1?"var(--fat)":k<g*.9?"var(--carb)":"var(--green)";
+      return `<rect x="${x+bw*.22}" y="${y(g)}" width="${bw*.56}" height="${H-22-y(g)}" rx="6" fill="var(--line)"/>
+      <rect x="${x+bw*.22}" y="${y(k)}" width="${bw*.56}" height="${H-22-y(k)}" rx="6" fill="${fill}"><title>${k} / ${g} kcal</title></rect>
+      <text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${new Date(days[i]+"T12:00").toLocaleDateString("de-DE",{weekday:"short"})}${isTrainDay(days[i])?" ·":""}</text>`}).join("")}
+    </svg><div class="muted" style="font-size:11px;text-align:center;margin-top:4px"><span class="dot" style="background:var(--line)"></span>Ziel <span class="dot" style="background:var(--green);margin-left:8px"></span>im Ziel <span class="dot" style="background:var(--carb);margin-left:8px"></span>zu wenig <span class="dot" style="background:var(--fat);margin-left:8px"></span>zu viel · Punkt = Trainingstag</div>`;
 }
 
 // ---------- Plan-Tab (Kalorienrechner) ----------
@@ -503,7 +473,7 @@ function renderPlanOut(){
   let trend="";
   if(tr!=null){
     const want=c.weekly, d=tr-want, kcalFix=rd10(-d*KCAL_PER_KG/7);
-    trend=`<div class="tip tint t-sky">📊 <b>Dein echter Trend:</b> ${tr>=0?"+":""}${n1(tr)} kg/Woche (Plan: ${want>=0?"+":""}${n1(want)} kg). ${Math.abs(d)<0.1?"Passt perfekt – weiter so!":`Vorschlag: Tagesziel um <b>${kcalFix>0?"+":""}${kcalFix} kcal</b> anpassen.`}</div>`;
+    trend=`<div class="tip neutral"><b>Dein echter Trend:</b> ${tr>=0?"+":""}${n1(tr)} kg/Woche (Plan: ${want>=0?"+":""}${n1(want)} kg). ${Math.abs(d)<0.1?"Passt perfekt – weiter so!":`Vorschlag: Tagesziel um <b>${kcalFix>0?"+":""}${kcalFix} kcal</b> anpassen.`}</div>`;
   }
   const tips={cut_hard:"Hohe Proteinzufuhr und schweres Training halten die Muskeln. Nicht länger als 6–8 Wochen am Stück.",
     cut:"Langsam & stetig: ~0,5 % pro Woche schützt die Muskulatur. Protein hoch halten.",
@@ -514,29 +484,31 @@ function renderPlanOut(){
   const wk=Math.min(Math.ceil(c.weeks||12),52), pts=[...Array(wk+1)].map((_,i)=>p.weight+c.weekly*i);
   const mn=Math.min(...pts,p.target)-1, mx=Math.max(...pts,p.target)+1, W=480,H=130;
   const X=i=>30+i*(W-40)/wk, Y=v=>10+(mx-v)/(mx-mn)*(H-35);
-  const chart=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="gPr" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-    <line x1="30" x2="${W-10}" y1="${Y(p.target)}" y2="${Y(p.target)}" stroke="#fff" stroke-dasharray="5 5" opacity=".6"/>
-    <text x="${W-10}" y="${Y(p.target)-5}" text-anchor="end" style="fill:#fff">Ziel ${n1(p.target)} kg</text>
-    <polyline points="${pts.map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="url(#gPr)" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="${X(0)}" cy="${Y(pts[0])}" r="5" fill="#fff"/><circle cx="${X(wk)}" cy="${Y(pts[wk])}" r="5" fill="#fff"/>
-    <text x="30" y="${H-6}" style="fill:rgba(255,255,255,.85)">heute ${n1(p.weight)} kg</text>
-    <text x="${W-10}" y="${H-6}" text-anchor="end" style="fill:rgba(255,255,255,.85)">Woche ${wk}: ${n1(pts[wk])} kg</text></svg>`;
+  const chart=`<svg viewBox="0 0 ${W} ${H}" width="100%">
+    <line x1="30" x2="${W-10}" y1="${Y(p.target)}" y2="${Y(p.target)}" stroke="var(--muted)" stroke-dasharray="4 5" opacity=".5"/>
+    <text x="${W-10}" y="${Y(p.target)-5}" text-anchor="end">Ziel ${n1(p.target)} kg</text>
+    <polyline points="${pts.map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="${X(0)}" cy="${Y(pts[0])}" r="4" fill="var(--green)"/><circle cx="${X(wk)}" cy="${Y(pts[wk])}" r="4" fill="var(--card)" stroke="var(--green)" stroke-width="2"/>
+    <text x="30" y="${H-6}">heute ${n1(p.weight)} kg</text>
+    <text x="${W-10}" y="${H-6}" text-anchor="end">Woche ${wk}: ${n1(pts[wk])} kg</text></svg>`;
+  const cyc=p.cycling&&c.nTrain;
   $("#planOut").innerHTML=`<div class="card result">
-    <div class="sub">Dein Tagesziel (Ø) · ${c.pl[1]}</div>
-    <div class="big">${c.avg.toLocaleString("de-CH")} <span style="font-size:18px;font-weight:600">kcal</span></div>
-    <div class="sub" style="margin-top:6px">${etaTxt}</div>
+    <div class="sub">Dein Tagesziel${cyc?" im Schnitt":""} · ${c.pl[1]}</div>
+    <div class="big">${c.avg.toLocaleString("de-CH")} <span style="font-size:17px;font-family:system-ui;font-weight:500;color:var(--muted)">kcal</span></div>
+    <div class="sub">${etaTxt}</div>
     <div class="pills">
-      <div class="pill"><small>🏋️ Trainingstag</small><b>${(p.cycling&&c.nTrain?c.train:c.avg).toLocaleString("de-CH")} kcal</b></div>
-      <div class="pill"><small>😴 Ruhetag</small><b>${(p.cycling&&c.nTrain?c.rest:c.avg).toLocaleString("de-CH")} kcal</b></div>
+      ${cyc?`<div class="pill"><small>Trainingstag</small><b>${c.train.toLocaleString("de-CH")} kcal</b></div>
+      <div class="pill"><small>Ruhetag</small><b>${c.rest.toLocaleString("de-CH")} kcal</b></div>`:""}
       <div class="pill"><small>${c.adj>=0?"Überschuss":"Defizit"} pro Tag</small><b>${c.adj>=0?"+":""}${c.adj} kcal</b></div>
-      <div class="pill"><small>Gewicht pro Woche</small><b>${c.weekly>=0?"+":""}${n1(c.weekly)} kg</b></div>
+      <div class="pill"><small>pro Woche</small><b>${c.weekly>=0?"+":""}${n1(c.weekly)} kg</b></div>
     </div>
-    <div style="margin-top:12px">${chart}</div>
+    <div style="margin-top:14px">${chart}</div>
   </div>
-  <div class="card"><h2><span class="hi">📊</span>Makros pro Tag (Ø)</h2>
-    <div class="mbar"><i style="width:${pc(prot*4)}%;background:linear-gradient(90deg,#3b82f6,#6366f1)"></i><i style="width:${pc(carb*4)}%;background:linear-gradient(90deg,#f59e0b,#f97316)"></i><i style="width:${pc(fat*9)}%;background:linear-gradient(90deg,#ec4899,#a855f7)"></i></div>
-    <div class="legend"><div class="tint t-blue"><b>${prot} g</b><small>Protein · ${Math.round(pc(prot*4))} %</small></div><div class="tint t-orange"><b>${carb} g</b><small>Kohlenh. · ${Math.round(pc(carb*4))} %</small></div><div class="tint t-pink"><b>${fat} g</b><small>Fett · ${Math.round(pc(fat*9))} %</small></div></div>
-    <table class="nutri" style="margin-top:14px">
+  <div class="card"><h2>Makros pro Tag</h2>
+    <div class="mbar"><i style="width:${pc(prot*4)}%;background:var(--prot)"></i><i style="width:${pc(carb*4)}%;background:var(--carb)"></i><i style="width:${pc(fat*9)}%;background:var(--fat)"></i></div>
+    <div class="legend"><div><b>${prot} g</b><small><span class="dot" style="background:var(--prot)"></span>Protein</small></div><div><b>${carb} g</b><small><span class="dot" style="background:var(--carb)"></span>Kohlenhydrate</small></div><div><b>${fat} g</b><small><span class="dot" style="background:var(--fat)"></span>Fett</small></div></div>
+    <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">So wird gerechnet</summary>
+    <table class="nutri" style="margin-top:8px">
       <tr><td>Grundumsatz (BMR)</td><td>${c.bmr} kcal</td></tr>
       <tr><td>+ Alltag</td><td>${c.base-c.bmr} kcal</td></tr>
       <tr><td>+ Training (${c.nTrain}× ${p.trainMin} min, Ø pro Tag)</td><td>${r0(c.session*c.nTrain/7)} kcal</td></tr>
@@ -545,8 +517,8 @@ function renderPlanOut(){
       <tr><td><b>= Tagesziel</b></td><td><b>${c.avg} kcal</b></td></tr>
       <tr><td class="muted">Eine Trainingseinheit verbrennt ca.</td><td class="muted">${c.session} kcal</td></tr>
       <tr><td class="muted">Wasser heute</td><td class="muted">${(g.water/1000).toLocaleString("de-CH")} l</td></tr>
-    </table>
-    <div class="tip tint t-purple">💡 ${tips[p.plan]||""}</div>${trend}
+    </table></details>
+    <div class="tip">${tips[p.plan]||""}</div>${trend}
   </div>`;
 }
 
