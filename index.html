@@ -297,7 +297,7 @@ svg text{fill:var(--muted);font-size:11px;font-family:-apple-system,system-ui,sa
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VERSION="1.5";
+const APP_VERSION="1.6";
 // ---------- Symbole (im Stil von SF Symbols) ----------
 const SV='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const I={
@@ -413,7 +413,18 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY="fitteller_v1";
 const defProfile=()=>({sex:"m",age:22,height:178,weight:75,target:80,neat:1.35,plan:"lean_bulk",trainDays:[0,2,4],trainMin:60,intensity:5,protein:2.0,fat:1.0,cycling:true});
 const def=()=>({profile:defProfile(),custom:[],days:{},weights:[],portions:{}});
-let S; try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=def()}
+// Gespeicherte und importierte Daten können kein HTML enthalten: < > " werden durch harmlose Zeichen ersetzt
+const clean=v=>typeof v==="string"?v.replace(/[<>"]/g,c=>({"<":"‹",">":"›",'"':"”"}[c])):Array.isArray(v)?v.map(clean)
+  :v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[clean(k),clean(x)])):v;
+const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+function readBackup(text){
+  const d=JSON.parse(text); if(!isObj(d)||!(d.days||d.profile))throw new Error("format");
+  const s=Object.assign(def(),clean(d));
+  if(!isObj(s.profile)||!isObj(s.days)||!isObj(s.portions)||!Array.isArray(s.custom)||!Array.isArray(s.weights)||!Object.values(s.days).every(x=>isObj(x)&&Array.isArray(x.entries)))throw new Error("format");
+  s.profile=Object.assign(defProfile(),s.profile);
+  return s;
+}
+let S; try{S=Object.assign(def(),clean(JSON.parse(localStorage.getItem(KEY)))||{})}catch(e){S=def()}
 if(!S.profile.plan){const o=S.profile;S.profile=Object.assign(defProfile(),{sex:o.sex,age:o.age,height:o.height,weight:o.weight,target:o.target,
   plan:{lose:"cut",lose_slow:"cut",keep:"keep",gain:"lean_bulk"}[o.goal]||"lean_bulk"})}
 S.profile=Object.assign(defProfile(),S.profile);
@@ -1045,7 +1056,7 @@ document.addEventListener("change",e=>{
   if(k){const v=k==="cycling"?e.target.checked:num(e.target.value);
     if(k!=="cycling"&&!(v>0)){e.target.value=S.profile[k];return}
     S.profile[k]=v;if(k==="weight")logWeight(v,false);save();k==="cycling"?renderPlanOut():renderPlanOut()}
-  if(e.target.id==="impFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{S=Object.assign(def(),JSON.parse(r.result));S.profile=Object.assign(defProfile(),S.profile);save();render();toast("Import erfolgreich")}catch(x){toast("Ungültige Datei")}};r.readAsText(e.target.files[0])}
+  if(e.target.id==="impFile"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{const old=S;try{S=readBackup(r.result);render();save();toast("Import erfolgreich")}catch(x){S=old;render();toast("Ungültige Datei")}};r.readAsText(e.target.files[0])}
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(SC)return closeScanner();if(M)return closeModal()}

@@ -1,7 +1,7 @@
 ﻿// FitTeller Service Worker
 // - App-Seite: immer zuerst frisch aus dem Netz, Cache nur offline (so kommen Updates sofort an)
 // - Übrige Dateien: aus dem Cache, im Hintergrund aktualisiert
-const VERSION = "7";
+const VERSION = "8";
 const CACHE = "fitteller-v" + VERSION;
 const SHELL = ["./", "index.html", "vendor/zxing.min.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 const DB = "data/products.js";
@@ -17,7 +17,8 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
-    const keys = await caches.keys();
+    // Nur eigene Caches: unter derselben Adresse laufen noch andere Apps (z. B. Ursului)
+    const keys = (await caches.keys()).filter(k => k.startsWith("fitteller-"));
     const c = await caches.open(CACHE);
     // Datenbank aus altem Cache übernehmen, falls der neue sie noch nicht hat (offline weiter nutzbar)
     if (!(await c.match(DB))) for (const k of keys) { if (k === CACHE) continue; const r = await (await caches.open(k)).match(DB); if (r) { await c.put(DB, r); break; } }
